@@ -9,7 +9,10 @@ Methodology (also stated in the README alt text):
   (subject contains "fork of"), only files changed after that commit
   count, so upstream vendor code stays out of the number.
 - Forks (repos with GitHub's isFork flag, such as vodka) are skipped
-  entirely: neither their commits nor their lines count.
+  entirely: neither their commits nor their lines count. Your own non-merge
+  commits inside pull requests to other people's repos (authored commits,
+  merge commits excluded) are added to Total Commits, since they live in
+  those repos' history and not in yours.
 - Private repos need STATS_PAT (classic PAT, repo scope); otherwise skipped.
 """
 import datetime
@@ -79,6 +82,31 @@ def repos():
         return json.loads(r.stdout or "[]")
     except Exception:
         return []
+
+
+def pr_commits():
+    """Non-merge commits you authored in PRs to repos you do not own.
+
+    Pull request commits are counted separately because they live in the
+    upstream repo's history; repos you own are skipped to avoid double count.
+    """
+    q = f"author:{OWNER}+type:pr&per_page=100"
+    r = sh(["gh", "api", f"search/issues?q={q}",
+            "--jq", r'.items[] | "(.repository_url) (.number)"'])
+    total = 0
+    for line in (r.stdout or "").splitlines():
+        parts = line.split()
+        if len(parts) != 2:
+            continue
+        repo_full = "/".join(parts[0].rstrip("/").split("/")[-2:])
+        if repo_full.lower().startswith(OWNER.lower() + "/"):
+            continue
+        c = sh(["gh", "api",
+                f"repos/{repo_full}/pulls/{parts[1]}/commits?per_page=100",
+                "--jq", r'.[] | select((.parents | length) < 2) | .author.login // ""
+                              | select(. == "' + OWNER + r'")'])
+        total += len([x for x in (c.stdout or "").splitlines() if x.strip()])
+    return total
 
 
 def search_count(q):
@@ -232,11 +260,13 @@ def main():
             for d, c in info["days"].items():
                 day_counts[d] = day_counts.get(d, 0) + c
             print(f"ok   {n}: {info['total']} commits, {info['loc']} loc")
+    from_prs = pr_commits()
+    commits += from_prs
     prs = search_count(f"type:pr+author:{OWNER}")
     issues = search_count(f"type:issue+author:{OWNER}")
     with open(os.path.join(ROOT, "stats.svg"), "w", encoding="utf-8") as f:
         f.write(render_combined(commits, stars, prs, issues, loc, day_counts))
-    print(f"done: commits={commits} loc={loc} stars={stars}")
+    print(f"done: commits={commits} (+{from_prs} from PRs) loc={loc} stars={stars}")
 
 
 if __name__ == "__main__":
