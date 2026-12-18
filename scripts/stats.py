@@ -84,28 +84,38 @@ def repos():
         return []
 
 
+def gh_json(args):
+    r = sh(["gh", "api"] + args)
+    try:
+        return json.loads(r.stdout or "null")
+    except Exception:
+        return None
+
+
 def pr_commits():
     """Non-merge commits you authored in PRs to repos you do not own.
 
     Pull request commits are counted separately because they live in the
     upstream repo's history; repos you own are skipped to avoid double count.
     """
-    q = f"author:{OWNER}+type:pr&per_page=100"
-    r = sh(["gh", "api", f"search/issues?q={q}",
-            "--jq", r'.items[] | "(.repository_url) (.number)"'])
+    search = gh_json([f"search/issues?q=author:{OWNER}+type:pr&per_page=100"])
     total = 0
-    for line in (r.stdout or "").splitlines():
-        parts = line.split()
-        if len(parts) != 2:
+    for item in (search or {}).get("items", []):
+        repo_full = "/".join((item.get("repository_url") or "").rstrip("/").split("/")[-2:])
+        if not repo_full or repo_full.lower().startswith(OWNER.lower() + "/"):
             continue
-        repo_full = "/".join(parts[0].rstrip("/").split("/")[-2:])
-        if repo_full.lower().startswith(OWNER.lower() + "/"):
+        number = item.get("number")
+        if number is None:
             continue
-        c = sh(["gh", "api",
-                f"repos/{repo_full}/pulls/{parts[1]}/commits?per_page=100",
-                "--jq", r'.[] | select((.parents | length) < 2) | .author.login // ""
-                              | select(. == "' + OWNER + r'")'])
-        total += len([x for x in (c.stdout or "").splitlines() if x.strip()])
+        commits = gh_json([f"repos/{repo_full}/pulls/{number}/commits?per_page=100"])
+        if not isinstance(commits, list):
+            continue
+        for c in commits:
+            if len(c.get("parents") or []) > 1:
+                continue
+            author = (c.get("author") or {}).get("login") or ""
+            if author.lower() == OWNER.lower():
+                total += 1
     return total
 
 
