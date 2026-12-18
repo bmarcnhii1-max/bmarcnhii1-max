@@ -10,9 +10,10 @@ Methodology (also stated in the README alt text):
   count, so upstream vendor code stays out of the number.
 - Forks (repos with GitHub's isFork flag, such as vodka) are skipped
   entirely: neither their commits nor their lines count. Your own non-merge
-  commits inside pull requests to other people's repos (authored commits,
-  merge commits excluded) are added to Total Commits, since they live in
-  those repos' history and not in yours.
+  commits inside pull requests you opened on other people's repos (all
+  non-merge commits, assistant-authored ones included, merge commits
+  excluded) are added to Total Commits, since they live in those repos'
+  history and not in yours.
 - Private repos need STATS_PAT (classic PAT, repo scope); otherwise skipped.
 """
 import datetime
@@ -93,10 +94,12 @@ def gh_json(args):
 
 
 def pr_commits():
-    """Non-merge commits you authored in PRs to repos you do not own.
+    """Non-merge commits inside PRs you opened on repos you do not own.
 
-    Pull request commits are counted separately because they live in the
-    upstream repo's history; repos you own are skipped to avoid double count.
+    Every non-merge commit of your PR counts, including the ones an AI
+    assistant authored at your direction: the PR is your work. Merge
+    commits from upstream syncs are skipped, and repos you own are skipped
+    to avoid double counting with the main repo walk.
     """
     search = gh_json([f"search/issues?q=author:{OWNER}+type:pr&per_page=100"])
     total = 0
@@ -113,9 +116,7 @@ def pr_commits():
         for c in commits:
             if len(c.get("parents") or []) > 1:
                 continue
-            author = (c.get("author") or {}).get("login") or ""
-            if author.lower() == OWNER.lower():
-                total += 1
+            total += 1
     return total
 
 
