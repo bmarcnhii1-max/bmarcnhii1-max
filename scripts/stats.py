@@ -8,6 +8,8 @@ Methodology (also stated in the README alt text):
   stats.svg/joke.svg). For a repo whose root commit is a fork import
   (subject contains "fork of"), only files changed after that commit
   count, so upstream vendor code stays out of the number.
+- Forks (repos with GitHub's isFork flag, such as vodka) are skipped
+  entirely: neither their commits nor their lines count.
 - Private repos need STATS_PAT (classic PAT, repo scope); otherwise skipped.
 """
 import datetime
@@ -71,7 +73,7 @@ def repo_url(name):
 
 
 def repos():
-    r = sh(["gh", "repo", "list", OWNER, "--json", "name,stargazerCount",
+    r = sh(["gh", "repo", "list", OWNER, "--json", "name,stargazerCount,isFork",
             "--limit", "100"])
     try:
         return json.loads(r.stdout or "[]")
@@ -217,6 +219,9 @@ def main():
     with tempfile.TemporaryDirectory(prefix="repstats") as tmp:
         for e in entries:
             n = e.get("name", "")
+            if e.get("isFork"):
+                print(f"skip {n}: fork")
+                continue
             info = analyze(n, tmp)
             if info is None:
                 print(f"skip {n}: n/a")
