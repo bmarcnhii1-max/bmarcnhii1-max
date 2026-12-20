@@ -20,7 +20,7 @@ jobs:
 
       - name: Commit joke.svg
         run: |
-          git config user.name "Claude"
-          git config user.email "noreply@anthropic.com"
+          git config user.name "Mars"
+          git config user.email "334266412+bmarcnhii1-max@users.noreply.github.com"
           git add joke.svg
           git diff --cached --quiet && echo "no changes" || (git commit -m "joke: daily update" && git push)
