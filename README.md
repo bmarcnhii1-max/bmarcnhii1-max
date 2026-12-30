@@ -13,14 +13,16 @@
 
 | Репозиторий | Что внутри |
 |---|---|
-| [gnirehtet-gui](https://github.com/bmarcnhii1-max/gnirehtet-gui) | Интернет с ПК на Android по USB: трей-приложение с relay gnirehtet, встроенным прямо в процесс, и тёмным установщиком. `Rust` |
-| [blockwave](https://github.com/bmarcnhii1-max/blockwave) | Быстрый Android-браузер с мощным встроенным блокировщиком рекламы, косметическими фильтрами и инкогнито. `Kotlin` |
-| [ets2-radio-dj](https://github.com/bmarcnhii1-max/ets2-radio-dj) | Персональное YouTube Music-радио для ETS2 и ATS с веб-интерфейсом, Game Bar-виджетом, OBS-оверлеем и Discord RPC. `Python · Rust` |
-| [scrcpybar](https://github.com/bmarcnhii1-max/scrcpybar) | Музыка с Android-телефона в Game Bar на ПК: виджет, SMTC и караоке-слова только по USB в одном exe. `Rust · Kotlin` |
-| [clawd-android](https://github.com/bmarcnhii1-max/clawd-android) | Пиксельный питомец Clawd для Android: оверлей-компаньон без ИИ и без доступа в интернет. `Kotlin · Rust` |
-| [clawd-botik](https://github.com/bmarcnhii1-max/clawd-botik) | Настольный пиксельный питомец Clawd для Windows и Linux, который общается через любой OpenAI-совместимый API или локальный Ollama. `Rust` |
-| [vlc-gamebar-widget](https://github.com/bmarcnhii1-max/vlc-gamebar-widget) | Пульт VLC в Xbox Game Bar: скорость, перемотка, громкость и плейлист с установщиком в один клик. `C#` |
-| [sticker-userbot](https://github.com/bmarcnhii1-max/sticker-userbot) | Telegram-юзербот для реакций стикерами с JSON-правилами срабатывания и антиспам-лимитами. `Python` |
+| [gnirehtet-gui](https://github.com/bmarcnhii1-max/gnirehtet-gui) | USB-интернет с ПК на Android, трей-приложение со встроенным relay. `Rust` |
+| [blockwave](https://github.com/bmarcnhii1-max/blockwave) | Android-браузер со встроенным блокировщиком рекламы. `Kotlin` |
+| [ets2-radio-dj](https://github.com/bmarcnhii1-max/ets2-radio-dj) | YouTube Music-радио для ETS2/ATS с Game Bar и OBS. `Python · Rust` |
+| [scrcpybar](https://github.com/bmarcnhii1-max/scrcpybar) | Музыка с телефона в Game Bar: SMTC и караоке-слова по USB. `Rust · Kotlin` |
+| [clawd-android](https://github.com/bmarcnhii1-max/clawd-android) | Пиксельный питомец Clawd для Android — офлайн, без ИИ. `Kotlin · Rust` |
+| [clawd-botik](https://github.com/bmarcnhii1-max/clawd-botik) | Пиксельный питомец Clawd для Windows/Linux с ИИ-чатом. `Rust` |
+| [vlc-gamebar-widget](https://github.com/bmarcnhii1-max/vlc-gamebar-widget) | Пульт VLC в Xbox Game Bar. `C#` |
+| [sticker-userbot](https://github.com/bmarcnhii1-max/sticker-userbot) | Telegram-юзербот: реакции стикерами по JSON-правилам. `Python` |
+| [Insta9](https://github.com/bmarcnhii1-max/Insta9) | Неофициальный Instagram-клиент для legacy iOS 6–9. `C · Objective-C` |
+| [farm2-rust](https://github.com/bmarcnhii1-max/farm2-rust) | Ремейк «Весёлой фермы 2» на Rust/macroquad. `Rust` |
 
 ### 📊 Статистика
 
